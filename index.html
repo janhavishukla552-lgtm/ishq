@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>hum se, tum tak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Handwritten + soft fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --beige:#f3e7d8;
+      --beige-2:#efe2cf;
+      --ink:#3b3228;
+      --accent:#c06c6c; /* rose tint */
+      --shadow: 0 20px 60px rgba(0,0,0,.18);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:var(--ink);
+      overflow:hidden; /* one-screen experience */
+      background: var(--beige);
+    }
+
+    /* Background image layer */
+    .bg{
+      position:fixed; inset:0; z-index:-2;
+      background: var(--beige) center/cover no-repeat;
+      filter: blur(3px) saturate(0.95);
+      transform: scale(1.02);
+    }
+    /* soft overlay for readability */
+    .overlay{position:fixed; inset:0; background:rgba(255,255,255,.55); z-index:-1}
+
+    /* Floating emojis */
+    .fall{position:fixed; left:0; top:-10vh; width:100%; height:120vh; pointer-events:none; overflow:hidden;}
+    .fall span{
+      position:absolute; font-size:28px; opacity:.85; animation:fall 12s linear infinite; filter: drop-shadow(0 6px 6px rgba(0,0,0,.15));
+    }
+    @keyframes fall{
+      0%{ transform: translateY(-12vh) translateX(0) rotate(0deg); opacity:0}
+      10%{opacity:1}
+      100%{ transform: translateY(120vh) translateX(20px) rotate(20deg); opacity:.9}
+    }
+
+    /* Opening screen */
+    .center{ position:fixed; inset:0; display:grid; place-items:center; padding:24px}
+    .card{ text-align:center;}
+    .title{
+      font-family:'Homemade Apple', cursive; font-size: clamp(28px,7vw,62px);
+      letter-spacing:2px; color:var(--ink);
+      display:inline-block; white-space:nowrap; border-right: 2px solid rgba(0,0,0,.4);
+      overflow:hidden; width: 0ch; animation: typing 3s steps(30,end) forwards, blink 1s step-end infinite;
+    }
+    @keyframes typing{to{width: 16ch}}
+    @keyframes blink{50%{border-color:transparent}}
+
+    .open-btn{
+      margin-top:22px; padding:12px 20px; border:none; border-radius:20px; background:#f7caca; color:#5b4343;
+      font-weight:600; cursor:pointer; box-shadow:0 10px 30px rgba(0,0,0,.15); transition:transform .15s ease;
+    }
+    .open-btn:hover{ transform: translateY(-2px)}
+
+    /* Envelope */
+    .stage{ position:fixed; inset:0; display:grid; place-items:center; pointer-events:none}
+    .envelope{ position:relative; width:min(92vw,560px); height:380px; pointer-events:auto;}
+
+    /* envelope body */
+    .env-body{
+      position:absolute; inset:0; background: linear-gradient(180deg,var(--beige-2),#e9d7bf);
+      border-radius:18px; box-shadow: var(--shadow);
+    }
+    /* texture on body */
+    .env-body:before{
+      content:""; position:absolute; inset:0; border-radius:18px;
+      background:
+        radial-gradient(100px 60px at 20% 15%, rgba(0,0,0,.05), transparent 60%),
+        radial-gradient(140px 80px at 80% 25%, rgba(0,0,0,.05), transparent 60%),
+        radial-gradient(160px 120px at 40% 80%, rgba(0,0,0,.06), transparent 60%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.2) 0 4px, rgba(0,0,0,.02) 4px 8px);
+      mix-blend-mode:multiply; opacity:.45;
+    }
+
+    /* flap */
+    .flap{
+      position:absolute; left:0; right:0; top:0; height:55%; transform-origin:top; border-radius:18px 18px 0 0;
+      background:linear-gradient(180deg,#f2e3cf,#ecd9c0); clip-path: polygon(0 0,100% 0,50% 85%);
+      box-shadow: inset 0 -8px 18px rgba(0,0,0,.08);
+      transition: transform 900ms cubic-bezier(.19,1,.22,1);
+    }
+
+    /* Letter (paper) */
+    .letter{
+      position:absolute; left:6%; right:6%; bottom:10%; top:18%; background:#fbf6ee; border-radius:10px; padding:26px 26px 30px; overflow:auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,.18);
+      transform: translateY(26%) rotateX(12deg); transform-origin:bottom; opacity:0; transition: transform 1000ms ease, opacity 600ms ease;
+      background-image:
+        radial-gradient(120px 80px at 30% 25%, rgba(0,0,0,.05), transparent 70%),
+        radial-gradient(160px 120px at 70% 70%, rgba(0,0,0,.05), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(0,0,0,.02) 0 2px, rgba(255,255,255,.6) 2px 4px);
+    }
+    .letter h3{
+      margin:0 0 12px; font-family:'Homemade Apple',cursive; font-weight:400; font-size:28px; color:#4d3f37;
+    }
+    .letter .msg{
+      white-space:pre-line; line-height:1.7; font-size:16px; color:#4a3a30; font-weight:400; font-family:'Inter',sans-serif;
+    }
+
+    /* pressed rose */
+    .rose{ position:absolute; right:16px; top:-10px; width:76px; height:76px; opacity:.65; transform: rotate(10deg)}
+
+    /* Open state */
+    .open .flap{ transform: rotateX(-160deg)}
+    .open .letter{ transform: translateY(0) rotateX(0); opacity:1}
+
+    /* Controls */
+    .controls{
+      position:fixed; right:16px; bottom:16px; display:flex; gap:10px; align-items:center; z-index:5;
+      background:rgba(255,255,255,.6); padding:8px 12px; border-radius:20px; box-shadow:0 6px 18px rgba(0,0,0,.12)
+    }
+    .ctrl-btn{ border:none; background:#fff; padding:6px 12px; border-radius:16px; cursor:pointer; font-size:13px }
+    .muted{opacity:.8}
+
+    /* small screens */
+    @media (max-width:420px){
+      .letter{ padding:20px 18px}
+      .letter .msg{ font-size:15px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Set your background image file name here -->
+  <!-- Place your image file in the same folder and name it background.jpg (or update the url below) -->
+  <div class="bg" style="background-image:url('background.jpg');"></div>
+  <div class="overlay"></div>
+
+  <!-- Floating emojis -->
+  <div class="fall" aria-hidden="true" id="floaters"></div>
+
+  <!-- Opening screen -->
+  <div class="center" id="intro">
+    <div class="card">
+      <div class="title">hum se, tum tak</div>
+      <div>
+        <button class="open-btn" id="openBtn">Open</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Envelope + Letter -->
+  <div class="stage" style="display:none" id="stage">
+    <div class="envelope" id="envelope">
+      <div class="env-body"></div>
+      <div class="flap"></div>
+      <div class="letter" id="letter">
+        <svg class="rose" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M36 12c6 0 10 4 10 9 0 6-6 9-12 9s-12-3-12-9c0-5 4-9 10-9" stroke="#b85c5c" stroke-width="2" fill="#d88" fill-opacity=".35"/>
+          <path d="M33 30c1 8-3 12-7 19" stroke="#6b8f6b" stroke-width="2"/>
+          <path d="M28 44c-5 1-8 4-11 8 5-2 9-3 13-2" stroke="#6b8f6b" stroke-width="2"/>
+        </svg>
+        <h3>dev,</h3>
+        <div class="msg">
+          dev, hum jaante hain aaj apki maan haani ke karan hum the, nahi..hum kbhi nhi chahte the ye...lekin ho gya to ab hum iski bharpai bhi karne me piche nhi hatenge. gunaah h, saza to milegi na. nhi, aapko chunne ka koi regret nhi humme, kbhi nhi rahega, aap humara wo hissa hain jispar humein sbse zyada garv hai aur hamesha rahega bhi. ha bas..guidance ke frustration me aakar, jaldibazi kar gye..aapse puch kar kia hota to aap achce se guide kar dete humein, aur humse ye gunah bhi nhi hota. ye closure isliye bhi zaruri tha kyuki humme jo 3-4 reshe reh gye the uski dosti ke, wo hatane the..humein aapme apna wo pakka dost mila h jo humein aaj tak nhi mila kisi mein kabhi bhi, aapko aapki jagah purnatah dena chahte the, humari hasi jhuthi nhi thi, hum sach me khush the, bas ye jo reshe the inse azaad hona baaki tha... aur nhi, ab hum do dosto ko dekhenge to humein ap aur hum yaad aenge, teen ko dekhenge, to aap hum aur amaya yaad aaenge.
+
+jaante hain gunah hua hai dev, hu bohot nasamjhi kar jaate hain kbhi kbhi, lekin hum jaante hain aap humein sikha denge, sikha denge na? aapki devi bohot pagal hai, gadhi hai, nasamajh hai, lekin jaan..aapki devi aapse bohot prem karti hai, aapka sneh aur prem nahi milta hai wo murjha jaati hai wo, kya bolte h haaa function nhi kar paati hai. aur nhi, blame nhi kar rhe the aapko, bas apne shabd sahi se nhi rkh paaye..
+
+hum seekhenge jaan, hum seekhna chahte hain, aapke liye behtar hona chahte hain aur hokar bhi dikhaenge, aaj jo hua wo pehli aur aakhiri baar h, ainda nhi hoga. hum apne paap ka prashchit kar lenge dev, bas aap kahi jaana mat, haath nhi pakadna? koi baat nhi, jin angaaro par hum chal rahe hain, chal bhi isi liye paa rhe hain kyuki ant me ap khade hain apna shawl lapete, haath piche kiye. jante hain hum, in angaaro ki jalan aapke pairo me bhi utne hi chhale de rhi h jitne humaare pairo me, lekin aap humein sikha rhe h, aur hum behtar seekhenge dev. waada hai humara. humein bohot prem hai aapse dev ji...bohot.
+
+    
+tumhare bina to jeevan ka bhi koi mol nahi 
+kaise samjhau tumhe ki aisa nhi ki tumhari izzat nahi
+bas tumhari maashooqa mein sambhalne ka hunar aana baaki hai 
+
+mere jism ka har roan ishq karta hai tumse 
+kaise samjhau tumhe ki aisa nahi tumhara prem kam pad gaya 
+bas tumhaari maashooqa mein is ishq ki tahseen karne ka hunar aana baaki hai 
+
+jaanti hu is ishq aur ishq ki izzat nahi rakh paai main
+kaise samjhaun ki ye karna na to meri samajh me tha na fitrat me 
+bas tumhaari maashooqa mein is ishq ke izzat ki ibadat karne ka hunar aana baaki hai 
+
+aisa nahi ki tum us layak nahi ya ye hoga nahi mujhse 
+kaise samjhau ki tum wo ho jisko jaane anjaane har mannat me maanga hai maine 
+chahti main bhi hu ki yu khamosh na rahu, pareshan karti rahu tumhe 
+lekin thehro zara, abhi tumhari maashooqa ki ayyam-e-saza abhi baaki hai 
+
+~DEVi
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio (add your own file named music.mp3 in the same folder) -->
+  <audio id="bgm" src="music.mp3" preload="auto" loop></audio>
+
+  <!-- Controls -->
+  <div class="controls" id="controls" style="display:none">
+    <button class="ctrl-btn" id="muteBtn">Mute</button>
+    <button class="ctrl-btn" id="replayBtn">Replay</button>
+  </div>
+
+  <script>
+    // Floating emojis generation
+    const emojis = ['🦋','🧿','🌻','❤️‍🩹','🫂'];
+    const floaters = document.getElementById('floaters');
+    for(let i=0;i<30;i++){
+      const s=document.createElement('span');
+      s.textContent = emojis[i%emojis.length];
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.animationDelay = (Math.random()*10)+'s';
+      s.style.fontSize = (22 + Math.random()*18) + 'px';
+      floaters.appendChild(s);
+    }
+
+    const openBtn = document.getElementById('openBtn');
+    const intro = document.getElementById('intro');
+    const stage = document.getElementById('stage');
+    const env = document.getElementById('envelope');
+    const bgm = document.getElementById('bgm');
+    const controls = document.getElementById('controls');
+    const muteBtn = document.getElementById('muteBtn');
+    const replayBtn = document.getElementById('replayBtn');
+
+    openBtn.addEventListener('click', async () =>{
+      intro.style.display='none';
+      stage.style.display='grid';
+      // open the envelope after a slight delay
+      setTimeout(()=> env.classList.add('open'), 400);
+      // try to play music (will work because of user gesture)
+      try { await bgm.play(); } catch(e) {}
+      controls.style.display='flex';
+    });
+
+    muteBtn.addEventListener('click', ()=>{
+      bgm.muted = !bgm.muted;
+      muteBtn.textContent = bgm.muted ? 'Unmute' : 'Mute';
+      muteBtn.classList.toggle('muted', bgm.muted);
+    });
+    replayBtn.addEventListener('click', ()=>{ bgm.currentTime = 0; bgm.play(); });
+  </script>
+</body>
+</html>
